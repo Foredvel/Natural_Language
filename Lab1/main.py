@@ -13,7 +13,7 @@ ALLOWED_POS = {'NOUN', 'ADJF'}
 
 morph = pymorphy3.MorphAnalyzer()
 
-
+# Возвращает начальную форму слова
 def lemma(p):
     if 'Patr' in p.tag or 'Surn' in p.tag:
         grams = {'sing', 'nomn'}
@@ -24,7 +24,7 @@ def lemma(p):
             return inflected.word
     return p.normal_form
 
-
+# Возвращает разборы слова, которые существительные/прилагательные 
 def get_variants(word):
     parses = morph.parse(word)
     if not parses or parses[0].tag.POS not in ALLOWED_POS:
@@ -39,7 +39,7 @@ def get_variants(word):
         result.append(p)
     return result
 
-
+# Обработка разбора слова
 def features(parse):
 
     gr = set(parse.tag.grammemes)
@@ -62,7 +62,7 @@ def features(parse):
 
     return case, number, genders
 
-
+# Проверка совпадения падежа, числа и рода 
 def agree(p1, p2):
     f1, f2 = features(p1), features(p2)
     if f1 is None or f2 is None:
@@ -81,11 +81,11 @@ def agree(p1, p2):
             return False
     return True
 
-
+# Проверка на слово
 def is_word(token):
     return any(ch.isalpha() for ch in token)
 
-
+# Делит текст на предложения и слова, ищет соседние согласованные пары, возвращает их леммы
 def find_pairs(text):
     result = []
     for sentence in sent_tokenize(text, language='russian'):
